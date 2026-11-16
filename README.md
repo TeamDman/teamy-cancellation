@@ -76,15 +76,23 @@ features = ["tracing"]`.
 
 ## Facet and Figue integration dependencies
 
-Version 0.8.1's optional Facet and Figue integrations use published TeamDman forks:
-[teamy-facet](https://crates.io/crates/teamy-facet) at 0.50.0-rc.8 and
-[teamy-figue](https://crates.io/crates/teamy-figue) at 6.0.0-rc.6.
-Figue uses Teamy JSON and Format 0.50.0-rc.10; the core Facet crates use
-0.50.0-rc.8.
+Version 0.8.2's optional Facet and Figue integrations use TeamDman forks:
+[teamy-facet](https://crates.io/crates/teamy-facet) at 0.50.0-rc.9 and
+[teamy-figue](https://crates.io/crates/teamy-figue) at 6.0.0-rc.7.
+Their manifests select the compatible companion reflection and format packages;
+those packages have independent release versions.
 These are separate packages from upstream
 [Facet](https://github.com/facet-rs/facet) and
 [Figue](https://github.com/bearcove/figue), with their existing Rust library names
 retained as dependency aliases. No Git patch is required.
+
+## Release 0.8.2
+
+Async scopes now share admission, cancellation checks, and completion code across
+typed futures to reduce repeated code generation. Each wrapper still owns and
+polls its concrete future, supports borrowed and non-`Send` work, and retains the
+existing cancellation, deferral, and result/destructor ordering contracts. This
+release preserves the 0.8 public API.
 
 ## Usage
 

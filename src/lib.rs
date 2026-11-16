@@ -41,6 +41,8 @@ pub use cancellation_scope::CancellationScope;
 #[cfg(feature = "async")]
 mod cancellable_scope_future;
 #[cfg(feature = "async")]
+mod cancellable_scope_lifecycle;
+#[cfg(feature = "async")]
 pub use cancellable_scope_future::CancellableScopeFuture;
 
 #[cfg(feature = "ctrlc")]

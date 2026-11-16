@@ -525,3 +525,71 @@ fn a_ready_result_precedes_the_wrapped_future_destructor() {
     // The host can retain the outcome before independently guarding Drop.
     assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(future))).is_err());
 }
+
+#[test]
+fn a_rejected_result_precedes_the_factory_capture_destructor() {
+    struct PanickingDropCapture;
+
+    impl Drop for PanickingDropCapture {
+        fn drop(&mut self) {
+            panic!("synthetic factory capture destructor failure");
+        }
+    }
+
+    let token = CancellationToken::new();
+    token.request_cancel("reject before invoking the factory");
+    let capture = PanickingDropCapture;
+    let mut future = Box::pin(token.cancellable_scope(move |_| {
+        drop(capture);
+        pending::<Result<(), CancellationError>>()
+    }));
+
+    let Poll::Ready(Err(error)) = poll_once(future.as_mut(), &Arc::default()) else {
+        panic!("the cancelled owner must reject factory admission");
+    };
+    assert_eq!(error.reason, "reject before invoking the factory");
+    assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(future))).is_err());
+}
+
+#[test]
+fn a_cancelled_result_precedes_the_wrapped_future_destructor() {
+    struct PanickingDropPendingFuture {
+        token: CancellationToken,
+        request_during_poll: bool,
+    }
+
+    impl Future for PanickingDropPendingFuture {
+        type Output = Result<(), CancellationError>;
+
+        fn poll(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<Self::Output> {
+            if self.request_during_poll {
+                self.token.request_cancel("stop during the body poll");
+            }
+            Poll::Pending
+        }
+    }
+
+    impl Drop for PanickingDropPendingFuture {
+        fn drop(&mut self) {
+            panic!("synthetic pending future destructor failure");
+        }
+    }
+
+    for request_during_poll in [false, true] {
+        let token = CancellationToken::new();
+        let mut future = Box::pin(token.cancellable_scope(|_| PanickingDropPendingFuture {
+            token: token.clone(),
+            request_during_poll,
+        }));
+        if !request_during_poll {
+            assert!(poll_once(future.as_mut(), &Arc::default()).is_pending());
+            token.request_cancel("stop before the next body poll");
+        }
+
+        assert!(matches!(
+            poll_once(future.as_mut(), &Arc::default()),
+            Poll::Ready(Err(_))
+        ));
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| drop(future))).is_err());
+    }
+}
