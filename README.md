@@ -76,15 +76,31 @@ features = ["tracing"]`.
 
 ## Facet and Figue integration dependencies
 
-Version 0.8.2's optional Facet and Figue integrations use TeamDman forks:
-[teamy-facet](https://crates.io/crates/teamy-facet) at 0.50.0-rc.9 and
-[teamy-figue](https://crates.io/crates/teamy-figue) at 6.0.0-rc.7.
+Version 0.8.3's optional Facet and Figue integrations use TeamDman forks:
+[teamy-facet](https://crates.io/crates/teamy-facet) at 0.50.0-rc.10 and
+[teamy-figue](https://crates.io/crates/teamy-figue) at 6.0.0-rc.8.
 Their manifests select the compatible companion reflection and format packages;
 those packages have independent release versions.
 These are separate packages from upstream
 [Facet](https://github.com/facet-rs/facet) and
 [Figue](https://github.com/bearcove/figue), with their existing Rust library names
 retained as dependency aliases. No Git patch is required.
+
+## Release 0.8.3
+
+Optional integrations select the new Core/Reflect 0.50.0-rc.8 identity
+and matching Facet/Figue releases. Cancellation execution and error-helper APIs
+are unchanged. Consumers of low-level reflection must migrate
+`OwnedPeek::as_peek()` to `with_peek` callbacks; invariant/contravariant proxy
+shapes are rejected. The family also supplies borrowed UTF-8 path proxies,
+without promising allocation-free serialization.
+
+Windows release qualification on Rust 1.96 uses
+`cargo test --offline --locked --all-features -- --test-threads=1` and strict
+all-target, all-feature Clippy. Serial tests isolate the acknowledgment
+observer's shared tracing callsite: one acknowledgment was missed in a parallel
+run, while the isolated test and all 90 tests in the serial suite passed.
+This release does not change cancellation execution code.
 
 ## Release 0.8.2
 
