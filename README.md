@@ -76,9 +76,9 @@ features = ["tracing"]`.
 
 ## Facet and Figue integration dependencies
 
-Version 0.8.3's optional Facet and Figue integrations use TeamDman forks:
-[teamy-facet](https://crates.io/crates/teamy-facet) at 0.50.0-rc.10 and
-[teamy-figue](https://crates.io/crates/teamy-figue) at 6.0.0-rc.8.
+Version 0.8.4's optional Facet and Figue integrations use the
+[teamy-facet](https://crates.io/crates/teamy-facet) 0.50.0-rc.11 and
+[teamy-figue](https://crates.io/crates/teamy-figue) 6.0.0-rc.9 forks.
 Their manifests select the compatible companion reflection and format packages;
 those packages have independent release versions.
 These are separate packages from upstream
@@ -86,14 +86,11 @@ These are separate packages from upstream
 [Figue](https://github.com/bearcove/figue), with their existing Rust library names
 retained as dependency aliases. No Git patch is required.
 
-## Release 0.8.3
+## Release 0.8.4
 
-Optional integrations select the new Core/Reflect 0.50.0-rc.8 identity
-and matching Facet/Figue releases. Cancellation execution and error-helper APIs
-are unchanged. Consumers of low-level reflection must migrate
-`OwnedPeek::as_peek()` to `with_peek` callbacks; invariant/contravariant proxy
-shapes are rejected. The family also supplies borrowed UTF-8 path proxies,
-without promising allocation-free serialization.
+Optional integrations share Core/Reflect 0.50.0-rc.9 with applications using
+Facet's Jiff 1 feature. The stop-after arguments continue to use Humantime's
+duration syntax.
 
 Windows release qualification on Rust 1.96 uses
 `cargo test --offline --locked --all-features -- --test-threads=1` and strict
